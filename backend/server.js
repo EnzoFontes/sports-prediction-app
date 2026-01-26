@@ -451,4 +451,15 @@ app.get('/api/leaderboard', authenticateToken, (req, res) => {
   });
 });
 
+// Serve static files from frontend build in production
+if (process.env.NODE_ENV === 'production') {
+  const frontendPath = join(__dirname, '..', 'frontend', 'dist');
+  app.use(express.static(frontendPath));
+  
+  // Serve React app for all non-API routes
+  app.get('*', (req, res) => {
+    res.sendFile(join(__dirname, '..', 'frontend', 'dist', 'index.html'));
+  });
+}
+
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
