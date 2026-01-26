@@ -403,16 +403,12 @@ app.post('/api/predictions', authenticateToken, (req, res) => {
   );
 });
 
-// Get history
+// Get history - shows all predictions for the user
 app.get('/api/predictions/history', authenticateToken, (req, res) => {
   db.all(
     `SELECT p.*, g.sport, g.home_team, g.away_team, g.home_team_logo, g.away_team_logo, g.home_score, g.away_score, g.game_date, g.game_status
      FROM predictions p JOIN games g ON p.game_id = g.game_id
      WHERE p.user_id = ?
-     AND (
-       g.game_status IN ('live', 'in progress', 'ao vivo', 'scheduled')
-       OR g.game_date >= datetime('now', '-1 day')
-     )
      ORDER BY
        CASE
          WHEN g.game_status IN ('live', 'in progress', 'ao vivo') THEN 1

@@ -36,3 +36,5 @@ logs
 # Environment variables
 .env
 .env.local
+# But allow .env.example
+!.env.example
