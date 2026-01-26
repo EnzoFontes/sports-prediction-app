@@ -1,0 +1,118 @@
+.leaderboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.leaderboard-header h2 {
+    color: var(--text-primary);
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+}
+
+.leaderboard-header p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.leaderboard-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.leaderboard-table {
+    width: 100%;
+}
+
+.table-header {
+    display: flex;
+    padding: 1rem 2rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.table-row {
+    display: flex;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    align-items: center;
+    transition: background 0.2s ease;
+}
+
+.table-row:last-child {
+    border-bottom: none;
+}
+
+.table-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.table-row.current-user {
+    background: rgba(0, 242, 255, 0.1);
+    border-left: 4px solid var(--accent-primary);
+}
+
+.rank-col {
+    width: 80px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+}
+
+.user-col {
+    flex: 1;
+    font-weight: 600;
+    font-size: 1.125rem;
+    color: var(--text-primary);
+}
+
+.points-col {
+    width: 100px;
+    text-align: right;
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--accent-primary);
+}
+
+/* Top 3 Styling */
+.table-row.top-1 .user-col {
+    color: #ffd700;
+    /* Gold */
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+
+.table-row.top-2 .user-col {
+    color: #c0c0c0;
+    /* Silver */
+}
+
+.table-row.top-3 .user-col {
+    color: #cd7f32;
+    /* Bronze */
+}
+
+@media (max-width: 600px) {
+
+    .table-header,
+    .table-row {
+        padding: 1rem;
+    }
+
+    .rank-col {
+        width: 50px;
+        font-size: 1rem;
+    }
+
+    .user-col {
+        font-size: 1rem;
+    }
+
+    .points-col {
+        font-size: 1rem;
+    }
+}

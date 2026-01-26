@@ -1,0 +1,48 @@
+.games-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.games-header h2 {
+  color: white;
+  font-size: 32px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.sport-section {
+  margin-bottom: 40px;
+}
+
+.sport-title {
+  color: white;
+  font-size: 24px;
+  margin-bottom: 20px;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+  padding: 10px 0;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+
+.no-sport-games {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  color: var(--text-secondary);
+  font-style: italic;
+  text-align: center;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+}
