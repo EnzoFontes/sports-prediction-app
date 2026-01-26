@@ -14,7 +14,14 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
-app.use(cors());
+// CORS configuration - allow all origins in production, localhost in development
+const corsOptions = {
+  origin: process.env.NODE_ENV === 'production' 
+    ? true // Allow all origins in production
+    : 'http://localhost:3000', // Specific origin in development
+  credentials: true
+};
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Initialize SQLite database
@@ -406,8 +413,16 @@ app.post('/api/predictions', authenticateToken, (req, res) => {
 // Get history - shows all predictions for the user
 app.get('/api/predictions/history', authenticateToken, (req, res) => {
   db.all(
-    `SELECT p.*, g.sport, g.home_team, g.away_team, g.home_team_logo, g.away_team_logo, g.home_score, g.away_score, g.game_date, g.game_status
-     FROM predictions p JOIN games g ON p.game_id = g.game_id
+    `SELECT p.*, 
+            COALESCE(g.sport, 'unknown') as sport,
+            COALESCE(g.home_team, 'Unknown Team') as home_team,
+            COALESCE(g.away_team, 'Unknown Team') as away_team,
+            g.home_team_logo, g.away_team_logo, 
+            g.home_score, g.away_score, 
+            g.game_date, 
+            COALESCE(g.game_status, 'unknown') as game_status
+     FROM predictions p 
+     LEFT JOIN games g ON p.game_id = g.game_id
      WHERE p.user_id = ?
      ORDER BY
        CASE
@@ -418,8 +433,11 @@ app.get('/api/predictions/history', authenticateToken, (req, res) => {
        p.created_at DESC`,
     [req.user.id],
     (err, predictions) => {
-      if (err) return res.status(500).json({ error: 'Database error' });
-      res.json(predictions);
+      if (err) {
+        console.error('Error fetching prediction history:', err);
+        return res.status(500).json({ error: 'Database error' });
+      }
+      res.json(predictions || []);
     }
   );
 });
@@ -450,10 +468,18 @@ app.get('/api/leaderboard', authenticateToken, (req, res) => {
 // Serve static files from frontend build in production
 if (process.env.NODE_ENV === 'production') {
   const frontendPath = join(__dirname, '..', 'frontend', 'dist');
-  app.use(express.static(frontendPath));
   
-  // Serve React app for all non-API routes
-  app.get('*', (req, res) => {
+  // Serve static files (CSS, JS, images, etc.) but exclude API routes
+  app.use(express.static(frontendPath, {
+    index: false // Don't serve index.html for static files
+  }));
+  
+  // Serve React app for all non-API routes (SPA fallback)
+  app.get('*', (req, res, next) => {
+    // Skip API routes
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
     res.sendFile(join(__dirname, '..', 'frontend', 'dist', 'index.html'));
   });
 }
