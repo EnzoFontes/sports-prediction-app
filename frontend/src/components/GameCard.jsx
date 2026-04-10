@@ -5,8 +5,6 @@ import './GameCard.css';
 
 function GameCard({ game, token, onPredictionSubmit }) {
   const [predictedWinner, setPredictedWinner] = useState('');
-  const [predictedHomeScore, setPredictedHomeScore] = useState('');
-  const [predictedAwayScore, setPredictedAwayScore] = useState('');
   const [hasPrediction, setHasPrediction] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState('');
@@ -24,12 +22,15 @@ function GameCard({ game, token, onPredictionSubmit }) {
       if (existing) {
         setHasPrediction(true);
         setPredictedWinner(existing.predicted_winner);
-        setPredictedHomeScore(existing.predicted_home_score);
-        setPredictedAwayScore(existing.predicted_away_score);
       }
     } catch (err) {
       console.error('Error checking prediction:', err);
     }
+  };
+
+  const handleTeamClick = (teamName) => {
+    if (hasPrediction || isGameFinished) return;
+    setPredictedWinner(teamName);
   };
 
   const handleSubmit = async (e) => {
@@ -43,8 +44,8 @@ function GameCard({ game, token, onPredictionSubmit }) {
         {
           gameId: game.game_id,
           predictedWinner,
-          predictedHomeScore: predictedHomeScore ? parseInt(predictedHomeScore) : null,
-          predictedAwayScore: predictedAwayScore ? parseInt(predictedAwayScore) : null
+          predictedHomeScore: null,
+          predictedAwayScore: null
         },
         {
           headers: { Authorization: `Bearer ${token}` }
@@ -90,7 +91,10 @@ function GameCard({ game, token, onPredictionSubmit }) {
       </div>
 
       <div className="teams-container">
-        <div className={`team ${showScore && game.home_score > game.away_score ? 'winner' : ''}`}>
+        <div
+          className={`team ${showScore && game.home_score > game.away_score ? 'winner' : ''} ${predictedWinner === game.home_team ? 'selected' : ''} ${!hasPrediction && !isGameFinished ? 'clickable' : ''}`}
+          onClick={() => handleTeamClick(game.home_team)}
+        >
           <div className="team-logo-container">
             {game.home_team_logo ? (
               <img src={game.home_team_logo} alt={game.home_team} className="team-logo" />
@@ -108,7 +112,10 @@ function GameCard({ game, token, onPredictionSubmit }) {
 
         <div className="vs-divider">VS</div>
 
-        <div className={`team ${showScore && game.away_score > game.home_score ? 'winner' : ''}`}>
+        <div
+          className={`team ${showScore && game.away_score > game.home_score ? 'winner' : ''} ${predictedWinner === game.away_team ? 'selected' : ''} ${!hasPrediction && !isGameFinished ? 'clickable' : ''}`}
+          onClick={() => handleTeamClick(game.away_team)}
+        >
           <div className="team-logo-container">
             {game.away_team_logo ? (
               <img src={game.away_team_logo} alt={game.away_team} className="team-logo" />
@@ -156,40 +163,8 @@ function GameCard({ game, token, onPredictionSubmit }) {
 
       {!hasPrediction && !isGameFinished && (
         <form onSubmit={handleSubmit} className="prediction-form">
-          <div className="form-group">
-            <label>Prever Vencedor</label>
-            <select
-              value={predictedWinner}
-              onChange={(e) => setPredictedWinner(e.target.value)}
-              required
-            >
-              <option value="">Selecione o vencedor</option>
-              <option value={game.home_team}>{game.home_team}</option>
-              <option value={game.away_team}>{game.away_team}</option>
-            </select>
-          </div>
-
-          <div className="score-inputs">
-            <div className="form-group">
-              <label>{game.home_team} Placar</label>
-              <input
-                type="number"
-                min="0"
-                value={predictedHomeScore}
-                onChange={(e) => setPredictedHomeScore(e.target.value)}
-                placeholder="Opcional"
-              />
-            </div>
-            <div className="form-group">
-              <label>{game.away_team} Placar</label>
-              <input
-                type="number"
-                min="0"
-                value={predictedAwayScore}
-                onChange={(e) => setPredictedAwayScore(e.target.value)}
-                placeholder="Opcional"
-              />
-            </div>
+          <div className="prediction-instruction">
+            👆 Clique no logo do time que você acha que vai ganhar
           </div>
 
           {message && (
@@ -198,7 +173,11 @@ function GameCard({ game, token, onPredictionSubmit }) {
             </div>
           )}
 
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={submitting || !predictedWinner}
+          >
             {submitting ? 'Enviando...' : 'Enviar Previsão'}
           </button>
         </form>
@@ -209,11 +188,6 @@ function GameCard({ game, token, onPredictionSubmit }) {
           <div className="prediction-label">Sua Previsão:</div>
           <div className="prediction-details">
             <strong>{predictedWinner}</strong>
-            {(predictedHomeScore || predictedAwayScore) && (
-              <span className="predicted-scores">
-                ({predictedHomeScore || '?'} - {predictedAwayScore || '?'})
-              </span>
-            )}
           </div>
           {message && (
             <div className={message.includes('✅') ? 'success-message' : 'error-message'}>

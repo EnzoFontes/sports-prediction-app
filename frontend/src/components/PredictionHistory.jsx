@@ -76,7 +76,7 @@ function PredictionHistory({ token }) {
     <div className="container">
       <div className="history-header">
         <h2>Seu Histórico de Previsões</h2>
-        <button onClick={fetchHistory} className="btn btn-secondary">
+        <button onClick={() => fetchHistory(true)} className="btn btn-success">
           Atualizar
         </button>
       </div>
@@ -97,6 +97,10 @@ function PredictionHistory({ token }) {
           const isLive = !isFinished && prediction.game_status !== 'scheduled';
           const isCorrect = prediction.is_correct;
 
+          // Determine which team lost (for incorrect predictions)
+          const homeTeamLost = isFinished && !isCorrect && prediction.home_score < prediction.away_score;
+          const awayTeamLost = isFinished && !isCorrect && prediction.away_score < prediction.home_score;
+
           return (
             <div
               key={prediction.id}
@@ -109,7 +113,7 @@ function PredictionHistory({ token }) {
 
               <div className="prediction-game">
                 <div className="game-teams">
-                  <div className="team">
+                  <div className={`team ${homeTeamLost ? 'loser' : ''}`}>
                     <div className="team-logo-container">
                       {prediction.home_team_logo ? (
                         <img src={prediction.home_team_logo} alt={prediction.home_team} className="team-logo" />
@@ -125,7 +129,7 @@ function PredictionHistory({ token }) {
                     )}
                   </div>
                   <span className="vs">VS</span>
-                  <div className="team">
+                  <div className={`team ${awayTeamLost ? 'loser' : ''}`}>
                     <div className="team-logo-container">
                       {prediction.away_team_logo ? (
                         <img src={prediction.away_team_logo} alt={prediction.away_team} className="team-logo" />
@@ -155,11 +159,6 @@ function PredictionHistory({ token }) {
                       )}
                       {prediction.predicted_winner}
                     </div>
-                    {(prediction.predicted_home_score || prediction.predicted_away_score) && (
-                      <span className="score-prediction">
-                        ({prediction.predicted_home_score || '?'} - {prediction.predicted_away_score || '?'})
-                      </span>
-                    )}
                   </span>
                 </div>
 

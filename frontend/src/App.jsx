@@ -99,6 +99,19 @@ function App() {
         onLogout={handleLogout}
         currentView={currentView}
         setCurrentView={setCurrentView}
+        token={token}
+        onProfileUpdate={() => {
+          // Refresh profile data when picture is updated
+          axios.get(`${API_URL}/user/profile`, {
+            headers: { Authorization: `Bearer ${token}` }
+          })
+            .then(response => {
+              setUser(response.data);
+              setPoints(response.data.points);
+              setRank(response.data.rank);
+            })
+            .catch(err => console.error('Error refreshing profile:', err));
+        }}
       />
       {currentView === 'games' && (
         <GameList
